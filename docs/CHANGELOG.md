@@ -43,3 +43,10 @@
 - Implemented 3-step company onboarding wizard (`/onboarding`), multi-company selector (`/select-company`), and minimal protected temporary `/dashboard`.
 - Connected Header `"Kirish"` -> `/login` and Hero `"Bepul boshlash"` -> `/register` without altering visual design.
 - Created `docs/AUTHENTICATION.md` and `docs/ONBOARDING.md`.
+
+## Phase 08 — Professional Authenticated Admin Dashboard
+- Installed `recharts`, `@tanstack/react-table`, and `date-fns`.
+- Built `DashboardShell` (`src/components/dashboard/dashboard-shell.tsx`) with collapsible sidebar, mobile drawer, role-based navigation, and UZ/RU switcher.
+- Built dashboard data layer (`src/features/dashboard/queries/get-dashboard-data.ts`) and components (`KpiGrid`, `RevenueChart`, `RecentOrdersTable`, `OnboardingChecklistCard`).
+- Implemented `/dashboard` and `/dashboard/[module]` covering all 12 upcoming module routes.
+- Created `docs/DASHBOARD.md`.
