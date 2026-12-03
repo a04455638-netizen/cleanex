@@ -30,3 +30,9 @@
 - Added `.env.example` and development-only verification script `scripts/verify-supabase.mjs`.
 - Prepared `supabase/migrations/` and `supabase/tests/` directories.
 - Created `docs/SUPABASE_SETUP.md`, `docs/DATABASE_PLAN.md`, and `docs/SECURITY.md`.
+
+## Phase 06 — Database Schema, SQL Migrations, Row Level Security, and Data Integrity
+- Created 10 ordered SQL migrations (`supabase/migrations/0001_*.sql` through `0010_rls_policies.sql`) covering multi-tenant companies, RBAC, Customer CRM, services/pricing, orders/workflow, employees/deliveries, finance, subscriptions/notifications, atomic order numbering, and deny-by-default RLS.
+- Created pgTAP RLS security test suite (`supabase/tests/01_rls_security.sql`).
+- Created `docs/DATABASE_SCHEMA.md`, `docs/RLS_PERMISSION_MATRIX.md`, and `docs/DATABASE_MIGRATION_GUIDE.md`.
+- Remote migration execution and `src/types/database.types.ts` generation remain pending until Supabase CLI and `.env.local` are configured.
