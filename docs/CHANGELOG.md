@@ -22,3 +22,11 @@
 - Implemented `BenefitsSection` (`#benefits`) with two-column visual composition (`src/components/landing/benefits-section.tsx`).
 - Implemented `PricingSection` (`#pricing`), `FaqSection` (`#faq`), and `ContactCtaAndFooter` (`#contact`) (`src/components/landing/pricing-faq-contact.tsx`).
 - Assembled full landing page in `src/app/page.tsx` while preserving Header, HeroSection, and QuickBenefits.
+
+## Phase 05 — Supabase Integration and Backend Foundation
+- Installed `@supabase/supabase-js`, `@supabase/ssr`, and `zod`.
+- Created Supabase foundation in `src/lib/supabase/`: `config.ts`, `errors.ts`, `client.ts`, `server.ts`, and `session.ts`.
+- Configured Next.js 16 `src/proxy.ts` for SSR session refresh and cookie propagation without redirecting public visitors.
+- Added `.env.example` and development-only verification script `scripts/verify-supabase.mjs`.
+- Prepared `supabase/migrations/` and `supabase/tests/` directories.
+- Created `docs/SUPABASE_SETUP.md`, `docs/DATABASE_PLAN.md`, and `docs/SECURITY.md`.
