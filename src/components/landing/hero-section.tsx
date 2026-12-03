@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { motion } from "motion/react";
 import {
   CheckCircle2,
@@ -80,10 +81,12 @@ export function HeroSection({ onOpenDemo }: HeroSectionProps) {
             variants={staggerItemVariants}
             className="mt-8 flex flex-wrap items-center gap-3.5"
           >
-            <Button size="lg" onClick={onOpenDemo}>
-              Bepul boshlash
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            <Link href="/register">
+              <Button size="lg">
+                Bepul boshlash
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
             <Button variant="outline" size="lg" onClick={onOpenDemo}>
               <Play className="h-4 w-4 fill-[#063D32] text-[#063D32]" />
               Demoni ko‘rish

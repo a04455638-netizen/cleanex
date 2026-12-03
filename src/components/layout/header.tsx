@@ -67,9 +67,11 @@ export function Header({ onOpenDemo }: HeaderProps) {
               <Button variant="outline" size="sm" onClick={onOpenDemo}>
                 Demo olish
               </Button>
-              <Button variant="secondary" size="sm" onClick={onOpenDemo}>
-                Kirish
-              </Button>
+              <Link href="/login">
+                <Button variant="secondary" size="sm">
+                  Kirish
+                </Button>
+              </Link>
             </div>
 
             {/* Mobile menu toggle */}

@@ -36,3 +36,10 @@
 - Created pgTAP RLS security test suite (`supabase/tests/01_rls_security.sql`).
 - Created `docs/DATABASE_SCHEMA.md`, `docs/RLS_PERMISSION_MATRIX.md`, and `docs/DATABASE_MIGRATION_GUIDE.md`.
 - Remote migration execution and `src/types/database.types.ts` generation remain pending until Supabase CLI and `.env.local` are configured.
+
+## Phase 07 — Real Authentication, Registration, and Company Onboarding
+- Added UZ/RU auth localization dictionary (`src/i18n/auth.ts`) and server-side session guard (`src/lib/auth/session-guard.ts`).
+- Implemented split-screen auth pages: `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, and `/auth/callback`.
+- Implemented 3-step company onboarding wizard (`/onboarding`), multi-company selector (`/select-company`), and minimal protected temporary `/dashboard`.
+- Connected Header `"Kirish"` -> `/login` and Hero `"Bepul boshlash"` -> `/register` without altering visual design.
+- Created `docs/AUTHENTICATION.md` and `docs/ONBOARDING.md`.
