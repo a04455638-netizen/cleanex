@@ -4,6 +4,15 @@ import * as React from "react";
 import { Header } from "@/components/layout/header";
 import { HeroSection } from "@/components/landing/hero-section";
 import { QuickBenefits } from "@/components/landing/quick-benefits";
+import { IndustriesSection } from "@/components/landing/industries-section";
+import { FeaturesSection } from "@/components/landing/features-section";
+import { HowItWorksSection } from "@/components/landing/how-it-works-section";
+import { BenefitsSection } from "@/components/landing/benefits-section";
+import {
+  PricingSection,
+  FaqSection,
+  ContactCtaAndFooter,
+} from "@/components/landing/pricing-faq-contact";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, PhoneInput } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -18,15 +27,13 @@ export default function HomePage() {
       <main className="flex-1">
         <HeroSection onOpenDemo={() => setDemoOpen(true)} />
         <QuickBenefits />
-
-        {/* Semantic anchor containers prepared for upcoming phases */}
-        <section id="features" aria-label="Imkoniyatlar" />
-        <section id="industries" aria-label="Kimlar uchun" />
-        <section id="how-it-works" aria-label="Qanday ishlaydi" />
-        <section id="benefits" aria-label="Afzalliklar" />
-        <section id="pricing" aria-label="Tariflar" />
-        <section id="faq" aria-label="Ko'p so'raladigan savollar" />
-        <section id="contact" aria-label="Bog'lanish" />
+        <IndustriesSection />
+        <FeaturesSection />
+        <HowItWorksSection />
+        <BenefitsSection />
+        <PricingSection onOpenDemo={() => setDemoOpen(true)} />
+        <FaqSection />
+        <ContactCtaAndFooter onOpenDemo={() => setDemoOpen(true)} />
       </main>
 
       <Dialog
