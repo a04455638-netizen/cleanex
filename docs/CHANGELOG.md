@@ -81,3 +81,9 @@
 - Implemented mobile-first `/workspace` (`/workspace`, `/workspace/tasks`, `/workspace/schedule`, `/workspace/profile`, `/workspace/notifications`).
 - Updated roadmap (Telegram bot integration and hosting deployment excluded; internal in-app notifications only): Phase 14 Courier & Map, Phase 15 Finance & Analytics, Phase 16 Pricing Plans & Subscriptions, Phase 17 PWA & Mobile, Phase 18 Final Security & Optimization.
 - Created `docs/EMPLOYEE_MANAGEMENT.md`, `docs/EMPLOYEE_INVITATIONS.md`, `docs/TASK_MANAGEMENT.md`, and `docs/WORK_SCHEDULING.md`.
+
+## Logistics Map Update (Leaflet + OpenStreetMap)
+- Installed `leaflet`, `react-leaflet`, and `@types/leaflet`.
+- Built SSR-safe `LogisticsMap` (`src/features/deliveries/components/logistics-map.tsx`) and `LeafletMap` (`src/features/deliveries/components/leaflet-map.tsx`) centered on Tashkent with OpenStreetMap attribution and configurable `NEXT_PUBLIC_MAP_TILE_URL`.
+- Integrated interactive map, manual coordinate selection, optional browser GPS, and external OpenStreetMap links into `/dashboard/deliveries`.
+- Created `docs/LOGISTICS_MAP.md`.
