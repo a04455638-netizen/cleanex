@@ -9,7 +9,6 @@ import { FeaturesSection } from "@/components/landing/features-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { BenefitsSection } from "@/components/landing/benefits-section";
 import {
-  PricingSection,
   FaqSection,
   ContactCtaAndFooter,
 } from "@/components/landing/pricing-faq-contact";
@@ -31,7 +30,6 @@ export default function HomePage() {
         <FeaturesSection />
         <HowItWorksSection />
         <BenefitsSection />
-        <PricingSection onOpenDemo={() => setDemoOpen(true)} />
         <FaqSection />
         <ContactCtaAndFooter onOpenDemo={() => setDemoOpen(true)} />
       </main>

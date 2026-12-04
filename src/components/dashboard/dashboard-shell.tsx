@@ -15,7 +15,6 @@ import {
   BarChart3,
   Bell,
   Settings,
-  CreditCard,
   HelpCircle,
   PanelLeftClose,
   PanelLeftOpen,
@@ -84,7 +83,6 @@ export function DashboardShell({
       items: [
         { href: "/dashboard/notifications", label: t.nav.notifications, icon: Bell },
         { href: "/dashboard/settings", label: t.nav.settings, icon: Settings },
-        { href: "/dashboard/subscription", label: t.nav.subscription, icon: CreditCard },
         { href: "/dashboard/help", label: t.nav.help, icon: HelpCircle },
       ],
     },

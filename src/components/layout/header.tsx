@@ -12,7 +12,6 @@ const navItems = [
   { label: "Imkoniyatlar", href: "#features", upcoming: true },
   { label: "Kimlar uchun", href: "#industries", upcoming: true },
   { label: "Qanday ishlaydi", href: "#how-it-works", upcoming: true },
-  { label: "Tariflar", href: "#pricing", upcoming: true },
   { label: "Bog‘lanish", href: "#contact", upcoming: true },
 ];
 
