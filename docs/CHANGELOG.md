@@ -68,3 +68,9 @@
 - Fixed mobile header `"Kirish"` button in `src/components/layout/header.tsx` to navigate to `/login` via `next/link` instead of opening the demo modal.
 - Updated `DashboardShell` (`src/components/dashboard/dashboard-shell.tsx`) active navigation state matching to support nested routes (`/dashboard/orders/new`, `/dashboard/services/calculator`, etc.).
 - Verified all public, auth, and dashboard routes in the browser with 0 console errors.
+
+## Phase 12 — Customer Portal, Online Booking, and Order Tracking
+- Added additive migration `supabase/migrations/0012_customer_portal.sql` (`public_booking_enabled`, `is_public`, `orders.source`, `customer_portal_addresses`, `order_cancellation_requests`, `customer_reviews`, `customer_support_requests` with RLS).
+- Built `PortalShell` (`src/components/portal/portal-shell.tsx`) with mobile bottom navigation (`Bosh sahifa`, `Buyurtmalar`, `Yangi buyurtma`, `Xabarnomalar`, `Profil`).
+- Implemented `/book/[companySlug]`, `/portal/login`, `/portal/register`, `/portal`, `/portal/orders`, `/portal/orders/[id]`, `/portal/orders/new`, `/portal/book/[companySlug]`, `/portal/addresses`, `/portal/profile`, `/portal/notifications`, and `/portal/support`.
+- Created `docs/CUSTOMER_PORTAL.md`, `docs/ONLINE_BOOKING.md`, and `docs/CUSTOMER_SECURITY.md`.
