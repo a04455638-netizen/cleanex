@@ -328,6 +328,7 @@ CREATE TABLE IF NOT EXISTS public.order_items (
   notes text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (company_id, id),
   FOREIGN KEY (company_id, order_id) REFERENCES public.orders(company_id, id) ON DELETE CASCADE,
   FOREIGN KEY (company_id, service_id) REFERENCES public.services(company_id, id) ON DELETE RESTRICT
 );
@@ -371,7 +372,7 @@ CREATE TABLE IF NOT EXISTS public.employees (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (company_id, id),
-  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.employee_assignments (
@@ -402,7 +403,7 @@ CREATE TABLE IF NOT EXISTS public.deliveries (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (company_id, order_id) REFERENCES public.orders(company_id, id) ON DELETE CASCADE,
-  FOREIGN KEY (company_id, courier_employee_id) REFERENCES public.employees(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, courier_employee_id) REFERENCES public.employees(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TRIGGER trg_employees_updated_at BEFORE UPDATE ON public.employees
@@ -429,6 +430,7 @@ CREATE TABLE IF NOT EXISTS public.payments (
   recorded_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   paid_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (company_id, id),
   UNIQUE (company_id, idempotency_key),
   FOREIGN KEY (company_id, order_id) REFERENCES public.orders(company_id, id) ON DELETE RESTRICT
 );
@@ -451,6 +453,7 @@ CREATE TABLE IF NOT EXISTS public.expenses (
   recorded_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   incurred_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (company_id, id),
   FOREIGN KEY (company_id, category_id) REFERENCES public.expense_categories(company_id, id) ON DELETE RESTRICT
 );
 
@@ -748,6 +751,62 @@ CREATE POLICY audit_logs_select_owner ON public.audit_logs
     OR (company_id IS NOT NULL AND cleanix_internal.has_company_role(company_id, ARRAY['company_owner']::public.company_role[]))
   );
 
+-- Company settings & branches
+CREATE POLICY company_settings_select_member ON public.company_settings
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+CREATE POLICY branches_select_member ON public.branches
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator','cleaning_employee','courier']::public.company_role[]));
+
+-- Customer addresses
+CREATE POLICY customer_addresses_staff ON public.customer_addresses
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+-- Services & categories & prices
+CREATE POLICY service_categories_read ON public.service_categories
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator','cleaning_employee','courier','customer']::public.company_role[]));
+
+CREATE POLICY services_read ON public.services
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator','cleaning_employee','courier','customer']::public.company_role[]));
+
+CREATE POLICY service_prices_read ON public.service_prices
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+-- Order items & status history
+CREATE POLICY order_items_staff ON public.order_items
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+CREATE POLICY order_status_history_read ON public.order_status_history
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+-- Employees & assignments & expense categories & notifications
+CREATE POLICY employees_staff_read ON public.employees
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]) OR user_id = auth.uid());
+
+CREATE POLICY employee_assignments_read ON public.employee_assignments
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+CREATE POLICY expense_categories_finance ON public.expense_categories
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY notifications_own ON public.notifications
+  FOR SELECT TO authenticated
+  USING (user_id = auth.uid() OR cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
 
 -- ============================================================================
 -- SOURCE: 0011_pricing_engine.sql
@@ -936,7 +995,7 @@ CREATE TABLE IF NOT EXISTS public.employee_invitations (
   expires_at timestamptz NOT NULL,
   accepted_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.employee_tasks (
@@ -958,7 +1017,7 @@ CREATE TABLE IF NOT EXISTS public.employee_tasks (
   updated_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (company_id, order_id) REFERENCES public.orders(company_id, id) ON DELETE SET NULL,
   FOREIGN KEY (company_id, employee_id) REFERENCES public.employees(company_id, id) ON DELETE SET NULL,
-  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.employee_shifts (
@@ -975,7 +1034,7 @@ CREATE TABLE IF NOT EXISTS public.employee_shifts (
   updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (ends_at > starts_at),
   FOREIGN KEY (company_id, employee_id) REFERENCES public.employees(company_id, id) ON DELETE CASCADE,
-  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.employee_leave_requests (
@@ -1058,23 +1117,25 @@ ALTER TABLE public.orders
 CREATE TABLE IF NOT EXISTS public.payment_reversals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id uuid NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
-  payment_id uuid NOT NULL REFERENCES public.payments(id) ON DELETE RESTRICT,
+  payment_id uuid NOT NULL,
   amount integer NOT NULL CHECK (amount > 0),
   reason text NOT NULL,
   reversed_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (payment_id)
+  UNIQUE (payment_id),
+  FOREIGN KEY (company_id, payment_id) REFERENCES public.payments(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.expense_corrections (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id uuid NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
-  expense_id uuid NOT NULL REFERENCES public.expenses(id) ON DELETE RESTRICT,
+  expense_id uuid NOT NULL,
   amount integer NOT NULL CHECK (amount > 0),
   reason text NOT NULL,
   corrected_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (expense_id)
+  UNIQUE (expense_id),
+  FOREIGN KEY (company_id, expense_id) REFERENCES public.expenses(company_id, id) ON DELETE RESTRICT
 );
 
 ALTER TABLE public.payment_reversals ENABLE ROW LEVEL SECURITY;

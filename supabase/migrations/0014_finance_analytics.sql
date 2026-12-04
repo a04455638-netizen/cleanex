@@ -7,23 +7,25 @@ ALTER TABLE public.orders
 CREATE TABLE IF NOT EXISTS public.payment_reversals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id uuid NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
-  payment_id uuid NOT NULL REFERENCES public.payments(id) ON DELETE RESTRICT,
+  payment_id uuid NOT NULL,
   amount integer NOT NULL CHECK (amount > 0),
   reason text NOT NULL,
   reversed_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (payment_id)
+  UNIQUE (payment_id),
+  FOREIGN KEY (company_id, payment_id) REFERENCES public.payments(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.expense_corrections (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id uuid NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
-  expense_id uuid NOT NULL REFERENCES public.expenses(id) ON DELETE RESTRICT,
+  expense_id uuid NOT NULL,
   amount integer NOT NULL CHECK (amount > 0),
   reason text NOT NULL,
   corrected_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (expense_id)
+  UNIQUE (expense_id),
+  FOREIGN KEY (company_id, expense_id) REFERENCES public.expenses(company_id, id) ON DELETE RESTRICT
 );
 
 ALTER TABLE public.payment_reversals ENABLE ROW LEVEL SECURITY;

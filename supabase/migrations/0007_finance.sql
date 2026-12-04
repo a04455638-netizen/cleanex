@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.payments (
   recorded_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   paid_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (company_id, id),
   UNIQUE (company_id, idempotency_key),
   FOREIGN KEY (company_id, order_id) REFERENCES public.orders(company_id, id) ON DELETE RESTRICT
 );
@@ -35,5 +36,6 @@ CREATE TABLE IF NOT EXISTS public.expenses (
   recorded_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   incurred_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (company_id, id),
   FOREIGN KEY (company_id, category_id) REFERENCES public.expense_categories(company_id, id) ON DELETE RESTRICT
 );

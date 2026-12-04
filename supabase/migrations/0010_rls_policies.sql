@@ -134,3 +134,59 @@ CREATE POLICY audit_logs_select_owner ON public.audit_logs
     cleanix_internal.is_platform_admin()
     OR (company_id IS NOT NULL AND cleanix_internal.has_company_role(company_id, ARRAY['company_owner']::public.company_role[]))
   );
+
+-- Company settings & branches
+CREATE POLICY company_settings_select_member ON public.company_settings
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+CREATE POLICY branches_select_member ON public.branches
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator','cleaning_employee','courier']::public.company_role[]));
+
+-- Customer addresses
+CREATE POLICY customer_addresses_staff ON public.customer_addresses
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+-- Services & categories & prices
+CREATE POLICY service_categories_read ON public.service_categories
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator','cleaning_employee','courier','customer']::public.company_role[]));
+
+CREATE POLICY services_read ON public.services
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator','cleaning_employee','courier','customer']::public.company_role[]));
+
+CREATE POLICY service_prices_read ON public.service_prices
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+-- Order items & status history
+CREATE POLICY order_items_staff ON public.order_items
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+CREATE POLICY order_status_history_read ON public.order_status_history
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+-- Employees & assignments & expense categories & notifications
+CREATE POLICY employees_staff_read ON public.employees
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]) OR user_id = auth.uid());
+
+CREATE POLICY employee_assignments_read ON public.employee_assignments
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+CREATE POLICY expense_categories_finance ON public.expense_categories
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY notifications_own ON public.notifications
+  FOR SELECT TO authenticated
+  USING (user_id = auth.uid() OR cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));

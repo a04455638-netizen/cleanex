@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.employees (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (company_id, id),
-  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.employee_assignments (
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS public.deliveries (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (company_id, order_id) REFERENCES public.orders(company_id, id) ON DELETE CASCADE,
-  FOREIGN KEY (company_id, courier_employee_id) REFERENCES public.employees(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, courier_employee_id) REFERENCES public.employees(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TRIGGER trg_employees_updated_at BEFORE UPDATE ON public.employees

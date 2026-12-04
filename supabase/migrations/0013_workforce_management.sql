@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.employee_invitations (
   expires_at timestamptz NOT NULL,
   accepted_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.employee_tasks (
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS public.employee_tasks (
   updated_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (company_id, order_id) REFERENCES public.orders(company_id, id) ON DELETE SET NULL,
   FOREIGN KEY (company_id, employee_id) REFERENCES public.employees(company_id, id) ON DELETE SET NULL,
-  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.employee_shifts (
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS public.employee_shifts (
   updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (ends_at > starts_at),
   FOREIGN KEY (company_id, employee_id) REFERENCES public.employees(company_id, id) ON DELETE CASCADE,
-  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE SET NULL
+  FOREIGN KEY (company_id, branch_id) REFERENCES public.branches(company_id, id) ON DELETE RESTRICT
 );
 
 CREATE TABLE IF NOT EXISTS public.employee_leave_requests (
