@@ -87,10 +87,12 @@ export function HeroSection({ onOpenDemo }: HeroSectionProps) {
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Button variant="outline" size="lg" onClick={onOpenDemo}>
-              <Play className="h-4 w-4 fill-[#063D32] text-[#063D32]" />
-              Demoni ko‘rish
-            </Button>
+            <Link href="/demo">
+              <Button variant="outline" size="lg">
+                <Play className="h-4 w-4 fill-[#063D32] text-[#063D32]" />
+                Demoni ko‘rish
+              </Button>
+            </Link>
           </motion.div>
 
           <motion.ul

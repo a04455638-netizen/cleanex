@@ -105,3 +105,10 @@
 - Removed Telegram-bot promises from `src/components/landing/features-section.tsx` and `src/components/landing/pricing-faq-contact.tsx`, replacing with internal in-app notifications.
 - Verified all unit tests (`engine.test.mjs`, `calculations.test.mjs`), `pnpm lint`, `tsc --noEmit`, and `pnpm build` (59 routes).
 - Created `docs/FINAL_AUDIT.md`, `docs/QA_TEST_REPORT.md`, and `docs/KNOWN_LIMITATIONS.md`.
+
+## Phase 18 — Final Investor Demonstration Mode
+- Created isolated demo fixtures (`src/features/demo/data/fixtures.ts`) and browser-local `DemoProvider` (`src/features/demo/context/demo-store.tsx`).
+- Built `DemoShell` (`src/components/demo/demo-shell.tsx`) with persistent `"DEMO REJIMI — Namunaviy ma’lumotlar"` banner, reset confirmation, and optional 6-step Guided Tour.
+- Connected Hero `"Demoni ko‘rish"` button to `/demo`.
+- Implemented `/demo`, `/demo/orders`, `/demo/orders/new`, `/demo/orders/[id]`, `/demo/calculator`, `/demo/customers`, `/demo/customers/[id]`, `/demo/services`, `/demo/employees`, `/demo/deliveries`, `/demo/finance`, `/demo/analytics`, and `/demo/settings`.
+- Created `docs/INVESTOR_DEMO.md`, `docs/DEMO_DATA_ARCHITECTURE.md`, `docs/INVESTOR_PRESENTATION_GUIDE.md`, and `docs/FINAL_PROJECT_STATUS.md`.
