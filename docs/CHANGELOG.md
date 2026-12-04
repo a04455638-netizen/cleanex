@@ -57,3 +57,9 @@
 - Implemented server-side company-scoped queries (`src/features/orders/queries/get-orders.ts`) and status transition Server Action (`src/features/orders/actions/order-actions.ts`).
 - Connected `/dashboard` `+ Yangi buyurtma` CTA to `/dashboard/orders/new`.
 - Created `docs/ORDER_MANAGEMENT.md`.
+
+## Phase 10 — Advanced Pricing Engine, Service Management, and Smart Price Calculator
+- Added additive migration `supabase/migrations/0011_pricing_engine.sql` (`pricing_rules`, `company_pricing_settings`, `order_item_pricing_snapshots`).
+- Implemented deterministic integer-UZS pricing engine (`src/features/pricing/utils/engine.ts`) and unit tests (`src/features/pricing/tests/engine.test.mjs`).
+- Implemented `/dashboard/services`, `/dashboard/services/new`, `/dashboard/services/[id]/edit`, `/dashboard/services/categories`, and `/dashboard/services/calculator` with SVG measurement preview.
+- Created `docs/PRICING_ENGINE.md`, `docs/SERVICE_MANAGEMENT.md`, and `docs/PRICING_FORMULAS.md`.
