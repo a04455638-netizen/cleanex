@@ -50,3 +50,10 @@
 - Built dashboard data layer (`src/features/dashboard/queries/get-dashboard-data.ts`) and components (`KpiGrid`, `RevenueChart`, `RecentOrdersTable`, `OnboardingChecklistCard`).
 - Implemented `/dashboard` and `/dashboard/[module]` covering all 12 upcoming module routes.
 - Created `docs/DASHBOARD.md`.
+
+## Phase 09 — Real Order Management System
+- Implemented `/dashboard/orders`, `/dashboard/orders/new`, `/dashboard/orders/[id]`, and `/dashboard/orders/[id]/edit`.
+- Added order types, status workflow state machine (`src/features/orders/utils/workflow.ts`), and UZ/RU order localization (`src/i18n/orders.ts`).
+- Implemented server-side company-scoped queries (`src/features/orders/queries/get-orders.ts`) and status transition Server Action (`src/features/orders/actions/order-actions.ts`).
+- Connected `/dashboard` `+ Yangi buyurtma` CTA to `/dashboard/orders/new`.
+- Created `docs/ORDER_MANAGEMENT.md`.

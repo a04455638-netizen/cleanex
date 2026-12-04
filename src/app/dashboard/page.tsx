@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { KpiGrid } from "@/features/dashboard/components/kpi-grid";
 import { RevenueChart } from "@/features/dashboard/components/revenue-chart";
@@ -5,7 +7,6 @@ import { RecentOrdersTable } from "@/features/dashboard/components/recent-orders
 import { OnboardingChecklistCard } from "@/features/dashboard/components/onboarding-checklist";
 import { getDashboardData } from "@/features/dashboard/queries/get-dashboard-data";
 import { requireAuthenticatedUser } from "@/lib/auth/session-guard";
-import { Badge } from "@/components/ui/badge";
 
 export default async function DashboardPage() {
   const ctx = await requireAuthenticatedUser();
@@ -34,7 +35,13 @@ export default async function DashboardPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="default">Buyurtma yaratish: Keyingi bosqich (Phase 09)</Badge>
+            <Link
+              href="/dashboard/orders/new"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#38E0C4] px-5 text-sm font-semibold text-[#063D32] hover:bg-[#2BCBB0] transition-colors"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Yangi buyurtma</span>
+            </Link>
           </div>
         </div>
 
