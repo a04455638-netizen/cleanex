@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { label: "Bosh sahifa", href: "#home", upcoming: false },
-  { label: "Imkoniyatlar", href: "#features", upcoming: true },
-  { label: "Kimlar uchun", href: "#industries", upcoming: true },
-  { label: "Qanday ishlaydi", href: "#how-it-works", upcoming: true },
-  { label: "Bog‘lanish", href: "#contact", upcoming: true },
+  { label: "Bosh sahifa", href: "#home" },
+  { label: "Imkoniyatlar", href: "#features" },
+  { label: "Kimlar uchun", href: "#industries" },
+  { label: "Qanday ishlaydi", href: "#how-it-works" },
+  { label: "Bog‘lanish", href: "#contact" },
 ];
 
 export interface HeaderProps {
@@ -101,11 +101,6 @@ export function Header({ onOpenDemo }: HeaderProps) {
                   className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#102820] transition-colors hover:text-[#24CFC8]"
                 >
                   <span>{item.label}</span>
-                  {item.upcoming && (
-                    <span className="rounded-full bg-[#E9FBF6] px-1.5 py-0.5 text-[10px] font-semibold text-[#063D32] opacity-80 group-hover:opacity-100">
-                      Tez kunda
-                    </span>
-                  )}
                 </a>
               </li>
             ))}
@@ -131,11 +126,6 @@ export function Header({ onOpenDemo }: HeaderProps) {
                   className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-[#102820] hover:bg-[#F8FFFD]"
                 >
                   <span>{item.label}</span>
-                  {item.upcoming && (
-                    <span className="rounded-full bg-[#E9FBF6] px-2 py-0.5 text-[10px] font-semibold text-[#063D32]">
-                      Tez kunda
-                    </span>
-                  )}
                 </a>
               </li>
             ))}

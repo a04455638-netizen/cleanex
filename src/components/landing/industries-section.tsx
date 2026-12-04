@@ -49,7 +49,7 @@ const industries = [
   {
     title: "Kimyoviy tozalash",
     description:
-      "Buyurtmalarni qabul qilish, dog'larni qayd etish va tayyor bo'lish muddatini SMS/Telegramda yuborish.",
+      "Buyurtmalarni qabul qilish, dog'larni qayd etish va tayyor bo'lish muddatini tizimda kuzatish.",
     icon: Droplets,
     accent: "from-[#F0FDFA] to-[#CCFBF1]",
     tag: "Tezkor qabul",

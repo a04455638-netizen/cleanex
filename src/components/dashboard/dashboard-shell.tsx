@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -26,7 +26,18 @@ import {
 } from "lucide-react";
 import { CleanixLogo } from "@/components/brand/cleanix-logo";
 import { dashboardDictionary, type DashboardLocale } from "@/i18n/dashboard";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { cn } from "@/lib/utils";
+
+const roleLabels: Record<string, string> = {
+  company_owner: "Kompaniya egasi",
+  manager: "Menejer",
+  operator: "Operator",
+  cleaning_employee: "Tozalash xodimi",
+  courier: "Kuryer",
+  customer: "Mijoz",
+};
 
 export interface DashboardShellProps {
   userName: string;
@@ -44,10 +55,21 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [locale, setLocale] = React.useState<DashboardLocale>("uz");
+  const [searchQuery, setSearchQuery] = React.useState("");
   const t = dashboardDictionary[locale];
+
+  async function handleSignOut() {
+    if (isSupabaseConfigured()) {
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.signOut();
+    }
+    router.push("/login");
+    router.refresh();
+  }
 
   const canViewFinance = role === "company_owner" || role === "manager";
 
@@ -169,7 +191,9 @@ export function DashboardShell({
         {!collapsed && (
           <div className="px-2 py-1">
             <p className="truncate text-xs font-bold text-[#102820]">{userName}</p>
-            <p className="truncate text-[11px] text-[#5B6B65]">{role}</p>
+            <p className="truncate text-[11px] text-[#5B6B65]">
+              {roleLabels[role] ?? role}
+            </p>
           </div>
         )}
         <div className="flex items-center gap-1.5">
@@ -182,13 +206,14 @@ export function DashboardShell({
               <span>Almashtirish</span>
             </Link>
           )}
-          <Link
-            href="/login"
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#DDEEE8] px-2.5 py-1.5 text-xs font-semibold text-[#5B6B65] hover:bg-[#FEF2F2] hover:text-[#991B1B]"
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#DDEEE8] px-2.5 py-1.5 text-xs font-semibold text-[#5B6B65] hover:bg-[#FEF2F2] hover:text-[#991B1B] cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             {!collapsed && <span>Chiqish</span>}
-          </Link>
+          </button>
         </div>
       </div>
     </div>
@@ -239,10 +264,24 @@ export function DashboardShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden sm:flex items-center gap-2 rounded-xl border border-[#DDEEE8] bg-[#F8FFFD] px-3 py-1.5 text-xs text-[#768881]">
-              <Search className="h-3.5 w-3.5" />
-              <span>Qidiruv (Tez kunda)...</span>
-            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (searchQuery.trim()) {
+                  router.push(`/dashboard/orders?q=${encodeURIComponent(searchQuery.trim())}`);
+                }
+              }}
+              className="hidden sm:flex items-center gap-2 rounded-xl border border-[#DDEEE8] bg-[#F8FFFD] px-3 py-1 text-xs text-[#102820]"
+            >
+              <Search className="h-3.5 w-3.5 text-[#768881]" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buyurtma qidirish..."
+                className="w-44 bg-transparent text-xs focus:outline-none placeholder:text-[#768881]"
+              />
+            </form>
           </div>
 
           <div className="flex items-center gap-2.5">

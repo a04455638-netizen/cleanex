@@ -13,7 +13,7 @@ export function OnboardingChecklistCard({
     { label: "Birinchi xizmatni yaratish", done: checklist.hasService },
     { label: "Xizmat narxini belgilash", done: checklist.hasServicePrice },
     { label: "Birinchi mijozni qo'shish", done: checklist.hasCustomer },
-    { label: "Birinchi buyurtmani yaratish (Keyingi bosqich)", done: checklist.hasOrder },
+    { label: "Birinchi buyurtmani yaratish", done: checklist.hasOrder },
   ];
 
   return (

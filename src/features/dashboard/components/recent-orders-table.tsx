@@ -14,6 +14,8 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { formatUzs, formatTashkentDate } from "../utils/format";
+import { orderStatusLabels } from "@/i18n/orders";
+import type { OrderStatus } from "@/features/orders/types";
 import type { RecentOrderRow } from "../types";
 
 export function RecentOrdersTable({ rows }: { rows: RecentOrderRow[] }) {
@@ -74,7 +76,9 @@ export function RecentOrdersTable({ rows }: { rows: RecentOrderRow[] }) {
                   <TableCell>{row.serviceName}</TableCell>
                   <TableCell>{formatTashkentDate(row.createdAt)}</TableCell>
                   <TableCell>
-                    <Badge variant="default">{row.status}</Badge>
+                    <Badge variant="default">
+                      {orderStatusLabels.uz[row.status as OrderStatus] ?? row.status}
+                    </Badge>
                   </TableCell>
                   <TableCell className="font-semibold">
                     {formatUzs(row.totalAmountUzs)}

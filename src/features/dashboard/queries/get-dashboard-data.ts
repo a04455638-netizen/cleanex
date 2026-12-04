@@ -48,7 +48,7 @@ export async function getDashboardData(params: {
     const [ordersRes, customersRes, servicesRes, pricesRes] = await Promise.all([
       supabase
         .from("orders")
-        .select("id, order_number, status, payment_status, total_amount, created_at")
+        .select("id, order_number, status, payment_status, total_amount, created_at, customers(full_name), order_items(item_name)")
         .eq("company_id", companyId)
         .order("created_at", { ascending: false })
         .limit(50),
@@ -106,16 +106,20 @@ export async function getDashboardData(params: {
       },
       revenueSeries: [],
       orderStatusDistribution: [],
-      recentOrders: orders.slice(0, 8).map((o) => ({
-        id: String(o.id),
-        orderNumber: String(o.order_number),
-        customerName: "Mijoz",
-        serviceName: "Xizmat",
-        createdAt: String(o.created_at),
-        status: String(o.status),
-        paymentStatus: String(o.payment_status),
-        totalAmountUzs: Number(o.total_amount ?? 0),
-      })),
+      recentOrders: orders.slice(0, 8).map((o: Record<string, unknown>) => {
+        const cust = o.customers as { full_name?: string } | null;
+        const items = (o.order_items as Array<{ item_name?: string }>) ?? [];
+        return {
+          id: String(o.id),
+          orderNumber: String(o.order_number),
+          customerName: cust?.full_name ?? "Mijoz",
+          serviceName: items[0]?.item_name ?? "Tozalash xizmati",
+          createdAt: String(o.created_at),
+          status: String(o.status),
+          paymentStatus: String(o.payment_status),
+          totalAmountUzs: Number(o.total_amount ?? 0),
+        };
+      }),
       recentActivity: [],
       checklist: {
         hasCompanyProfile: true,
