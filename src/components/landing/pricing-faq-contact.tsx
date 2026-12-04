@@ -27,7 +27,7 @@ const plans = [
     features: [
       "Cheksiz buyurtmalar",
       "Kuryerlar va xodimlar nazorati",
-      "Telegram-bot xabarnomalar",
+      "Ichki xabarnomalar tizimi",
       "Kengaytirilgan moliya analitikasi",
     ],
     featured: true,

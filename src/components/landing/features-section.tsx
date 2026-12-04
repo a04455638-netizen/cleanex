@@ -132,12 +132,12 @@ export function FeaturesSection() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <BarChart3 className="h-5 w-5 text-[#38E0C4]" />
-                <h3 className="text-base font-bold">Moliya &amp; Telegram</h3>
+                <h3 className="text-base font-bold">Moliya &amp; Xabarnomalar</h3>
               </div>
               <Send className="h-4 w-4 text-[#38E0C4]" />
             </div>
             <p className="mt-1.5 text-xs text-[#A7F3D0]">
-              Kunlik tushum hisoboti va Telegram-bot orqali tezkor xabarnomalar.
+              Kunlik tushum hisoboti va tizim ichidagi tezkor xabarnomalar.
             </p>
             <div className="mt-4 rounded-2xl bg-white/10 p-3.5 text-xs">
               <p className="text-[#A7F3D0]">Oylik tushum (Namuna)</p>

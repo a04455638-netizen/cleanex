@@ -100,3 +100,8 @@
 - Fixed SSR/client UZS formatting hydration mismatch in `src/features/dashboard/utils/format.ts`.
 - Verified `/`, `/dashboard/services/calculator`, `/dashboard/deliveries`, and `/portal` in the browser at `390x844` and `1280x800`.
 - Created `docs/RESPONSIVE_DESIGN.md`.
+
+## Phase 17 — Final System Audit, Bug Fixes, Security, Performance, and Investor MVP Readiness
+- Removed Telegram-bot promises from `src/components/landing/features-section.tsx` and `src/components/landing/pricing-faq-contact.tsx`, replacing with internal in-app notifications.
+- Verified all unit tests (`engine.test.mjs`, `calculations.test.mjs`), `pnpm lint`, `tsc --noEmit`, and `pnpm build` (59 routes).
+- Created `docs/FINAL_AUDIT.md`, `docs/QA_TEST_REPORT.md`, and `docs/KNOWN_LIMITATIONS.md`.
