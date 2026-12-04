@@ -152,16 +152,11 @@ export function Header({ onOpenDemo }: HeaderProps) {
             >
               Demo olish
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenDemo();
-              }}
-            >
-              Kirish
-            </Button>
+            <Link href="/login" onClick={() => setMobileOpen(false)}>
+              <Button variant="secondary" size="sm" className="w-full">
+                Kirish
+              </Button>
+            </Link>
           </div>
         </div>
       )}

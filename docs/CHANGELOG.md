@@ -63,3 +63,8 @@
 - Implemented deterministic integer-UZS pricing engine (`src/features/pricing/utils/engine.ts`) and unit tests (`src/features/pricing/tests/engine.test.mjs`).
 - Implemented `/dashboard/services`, `/dashboard/services/new`, `/dashboard/services/[id]/edit`, `/dashboard/services/categories`, and `/dashboard/services/calculator` with SVG measurement preview.
 - Created `docs/PRICING_ENGINE.md`, `docs/SERVICE_MANAGEMENT.md`, and `docs/PRICING_FORMULAS.md`.
+
+## Bug Fix — Navigation and Routing
+- Fixed mobile header `"Kirish"` button in `src/components/layout/header.tsx` to navigate to `/login` via `next/link` instead of opening the demo modal.
+- Updated `DashboardShell` (`src/components/dashboard/dashboard-shell.tsx`) active navigation state matching to support nested routes (`/dashboard/orders/new`, `/dashboard/services/calculator`, etc.).
+- Verified all public, auth, and dashboard routes in the browser with 0 console errors.
