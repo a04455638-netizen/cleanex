@@ -112,3 +112,8 @@
 - Connected Hero `"Demoni ko‘rish"` button to `/demo`.
 - Implemented `/demo`, `/demo/orders`, `/demo/orders/new`, `/demo/orders/[id]`, `/demo/calculator`, `/demo/customers`, `/demo/customers/[id]`, `/demo/services`, `/demo/employees`, `/demo/deliveries`, `/demo/finance`, `/demo/analytics`, and `/demo/settings`.
 - Created `docs/INVESTOR_DEMO.md`, `docs/DEMO_DATA_ARCHITECTURE.md`, `docs/INVESTOR_PRESENTATION_GUIDE.md`, and `docs/FINAL_PROJECT_STATUS.md`.
+
+## Final Bug Fix — Real Mode & Demo Mode Separation
+- Verified `.env.local` Supabase connection (`node scripts/verify-supabase.mjs` -> `Status: CONNECTED`).
+- Implemented `createOrderAction` (`src/features/orders/actions/order-actions.ts`) and wired `NewOrderWizard` (`src/features/orders/components/new-order-wizard.tsx`) to persist real orders to Supabase and redirect to `/dashboard/orders/[id]`.
+- Added `sessionStorage` persistence (`cleanix_demo_state_v1`) to `DemoProvider` (`src/features/demo/context/demo-store.tsx`) so `/demo` orders, payments, and expenses persist across navigation and browser refresh, and `resetDemo()` clears `sessionStorage`.

@@ -40,20 +40,48 @@ interface DemoContextValue {
 }
 
 const DemoContext = React.createContext<DemoContextValue | null>(null);
+const DEMO_STORAGE_KEY = "cleanix_demo_state_v1";
+
+function readDemoStorage<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.sessionStorage.getItem(DEMO_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return Array.isArray(parsed[key]) ? (parsed[key] as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export function DemoProvider({ children }: { children: React.ReactNode }) {
   const [customers, setCustomers] = React.useState<DemoCustomer[]>(() =>
-    createInitialDemoCustomers()
+    readDemoStorage("customers", createInitialDemoCustomers())
   );
   const [orders, setOrders] = React.useState<OrderListItem[]>(() =>
-    createInitialDemoOrders(createInitialDemoCustomers())
+    readDemoStorage("orders", createInitialDemoOrders(createInitialDemoCustomers()))
   );
   const [employees] = React.useState<DemoEmployee[]>(INITIAL_DEMO_EMPLOYEES);
-  const [payments, setPayments] = React.useState<DemoPayment[]>(INITIAL_DEMO_PAYMENTS);
-  const [expenses, setExpenses] = React.useState<DemoExpense[]>(INITIAL_DEMO_EXPENSES);
-  const [deliveries, setDeliveries] = React.useState<DemoDelivery[]>(
-    INITIAL_DEMO_DELIVERIES
+  const [payments, setPayments] = React.useState<DemoPayment[]>(() =>
+    readDemoStorage("payments", INITIAL_DEMO_PAYMENTS)
   );
+  const [expenses, setExpenses] = React.useState<DemoExpense[]>(() =>
+    readDemoStorage("expenses", INITIAL_DEMO_EXPENSES)
+  );
+  const [deliveries, setDeliveries] = React.useState<DemoDelivery[]>(() =>
+    readDemoStorage("deliveries", INITIAL_DEMO_DELIVERIES)
+  );
+
+  React.useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        DEMO_STORAGE_KEY,
+        JSON.stringify({ orders, customers, payments, expenses, deliveries })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [orders, customers, payments, expenses, deliveries]);
 
   function addDemoOrder(input: {
     customerName: string;
@@ -122,6 +150,11 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   }
 
   function resetDemo() {
+    try {
+      window.sessionStorage.removeItem(DEMO_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     const freshCust = createInitialDemoCustomers();
     setCustomers(freshCust);
     setOrders(createInitialDemoOrders(freshCust));

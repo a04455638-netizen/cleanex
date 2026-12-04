@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, Trash2, ArrowLeft } from "lucide-react";
+import { createOrderAction } from "../actions/order-actions";
 import { Button } from "@/components/ui/button";
 import { Input, PhoneInput } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -27,6 +29,7 @@ export function NewOrderWizard({
   customers: CustomerOption[];
   services: ServiceOption[];
 }) {
+  const router = useRouter();
   const [step, setStep] = React.useState<1 | 2 | 3 | 4 | 5>(1);
   const [selectedCustomerId, setSelectedCustomerId] = React.useState(
     customers[0]?.id ?? ""
@@ -80,10 +83,28 @@ export function NewOrderWizard({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
-    setSubmitMessage(
-      "Buyurtma yaratish uchun Supabase ulanishi (.env.local) va Phase 06 migratsiyalari talab qilinadi."
-    );
+    setSubmitMessage(null);
+    const res = await createOrderAction({
+      customerId: selectedCustomerId || undefined,
+      newCustomerName: newCustomerName || undefined,
+      newCustomerPhone: newCustomerPhone || undefined,
+      items: items.map((it) => ({
+        serviceId: it.serviceId,
+        itemName: it.itemName,
+        quantity: it.quantity,
+        unitPrice: it.unitPrice,
+      })),
+      pickupAddress: pickupRequired ? pickupAddress : undefined,
+      deliveryAddress: deliveryRequired ? deliveryAddress : undefined,
+      deliveryFee: Number(deliveryFee) || 0,
+      notes: notes || undefined,
+    });
     setSubmitting(false);
+    if (!res.ok) {
+      setSubmitMessage(res.error ?? "Xatolik yuz berdi.");
+      return;
+    }
+    router.push(`/dashboard/orders/${res.orderId}`);
   }
 
   return (
