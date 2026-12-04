@@ -190,3 +190,49 @@ CREATE POLICY expense_categories_finance ON public.expense_categories
 CREATE POLICY notifications_own ON public.notifications
   FOR SELECT TO authenticated
   USING (user_id = auth.uid() OR cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+-- Additional write policies for services, employees, deliveries, settings, branches, and notifications
+CREATE POLICY service_categories_write ON public.service_categories
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY services_write ON public.services
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY service_prices_write ON public.service_prices
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY employees_write ON public.employees
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY employee_assignments_write ON public.employee_assignments
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+CREATE POLICY deliveries_write ON public.deliveries
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager','operator']::public.company_role[]));
+
+CREATE POLICY company_settings_write ON public.company_settings
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY branches_write ON public.branches
+  FOR ALL TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+  WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY notifications_update_own ON public.notifications
+  FOR UPDATE TO authenticated
+  USING (user_id = auth.uid())
+  WITH CHECK (user_id = auth.uid());
