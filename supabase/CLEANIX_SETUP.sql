@@ -1080,14 +1080,20 @@ CREATE TABLE IF NOT EXISTS public.expense_corrections (
 ALTER TABLE public.payment_reversals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.expense_corrections ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY payment_reversals_finance_only ON public.payment_reversals
-  FOR ALL TO authenticated
-  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+CREATE POLICY payment_reversals_select_finance ON public.payment_reversals
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY payment_reversals_insert_finance ON public.payment_reversals
+  FOR INSERT TO authenticated
   WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
 
-CREATE POLICY expense_corrections_finance_only ON public.expense_corrections
-  FOR ALL TO authenticated
-  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+CREATE POLICY expense_corrections_select_finance ON public.expense_corrections
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY expense_corrections_insert_finance ON public.expense_corrections
+  FOR INSERT TO authenticated
   WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
 
 
@@ -1095,34 +1101,71 @@ CREATE POLICY expense_corrections_finance_only ON public.expense_corrections
 -- SOURCE: 0015_onboarding_rls.sql
 -- ============================================================================
 -- 0015_onboarding_rls.sql
--- Allow authenticated users to complete self-service company onboarding safely.
+-- Secure transactional company onboarding RPC (replaces self-service membership INSERT).
 
 CREATE POLICY profiles_insert_own ON public.profiles
   FOR INSERT TO authenticated WITH CHECK (id = auth.uid());
 
-CREATE POLICY companies_insert_authenticated ON public.companies
-  FOR INSERT TO authenticated WITH CHECK (true);
+CREATE OR REPLACE FUNCTION public.create_company_onboarding(
+  p_company_name text,
+  p_phone text,
+  p_email text DEFAULT NULL,
+  p_city text DEFAULT 'Toshkent',
+  p_address text DEFAULT NULL,
+  p_language text DEFAULT 'uz',
+  p_order_prefix text DEFAULT 'CL'
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, cleanix_internal
+AS $$
+DECLARE
+  v_user_id uuid := auth.uid();
+  v_company_id uuid;
+  v_slug text;
+  v_full_address text;
+BEGIN
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Not authenticated';
+  END IF;
 
-CREATE POLICY memberships_insert_owner_onboarding ON public.company_memberships
-  FOR INSERT TO authenticated
-  WITH CHECK (
-    user_id = auth.uid()
-    AND role = 'company_owner'
-    AND NOT EXISTS (
-      SELECT 1 FROM public.company_memberships existing
-      WHERE existing.company_id = company_memberships.company_id
-    )
-  );
+  v_slug := lower(regexp_replace(coalesce(p_company_name, 'company'), '[^a-zA-Z0-9]+', '-', 'g'));
+  v_slug := trim(both '-' from v_slug);
+  IF v_slug = '' THEN
+    v_slug := 'company';
+  END IF;
+  v_slug := v_slug || '-' || substr(gen_random_uuid()::text, 1, 8);
 
-CREATE POLICY company_settings_insert_owner ON public.company_settings
-  FOR INSERT TO authenticated
-  WITH CHECK (
-    cleanix_internal.has_company_role(company_id, ARRAY['company_owner']::public.company_role[])
-  );
+  v_full_address := CASE
+    WHEN p_address IS NOT NULL AND length(trim(p_address)) > 0
+      THEN trim(p_city) || ', ' || trim(p_address)
+    ELSE trim(p_city)
+  END;
 
-CREATE POLICY branches_insert_owner ON public.branches
-  FOR INSERT TO authenticated
-  WITH CHECK (
-    cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[])
-  );
+  INSERT INTO public.profiles (id, full_name, phone, preferred_language)
+  VALUES (v_user_id, coalesce(p_company_name, 'Foydalanuvchi'), p_phone, coalesce(p_language, 'uz'))
+  ON CONFLICT (id) DO UPDATE SET
+    phone = COALESCE(EXCLUDED.phone, public.profiles.phone),
+    preferred_language = EXCLUDED.preferred_language;
+
+  INSERT INTO public.companies (name, slug, phone, email, address, timezone, currency, status)
+  VALUES (trim(p_company_name), v_slug, p_phone, NULLIF(trim(coalesce(p_email, '')), ''), v_full_address, 'Asia/Tashkent', 'UZS', 'active')
+  RETURNING id INTO v_company_id;
+
+  INSERT INTO public.company_memberships (company_id, user_id, role, status)
+  VALUES (v_company_id, v_user_id, 'company_owner', 'active');
+
+  INSERT INTO public.company_settings (company_id, order_prefix, default_currency, timezone)
+  VALUES (v_company_id, upper(coalesce(NULLIF(trim(p_order_prefix), ''), 'CL')), 'UZS', 'Asia/Tashkent');
+
+  INSERT INTO public.branches (company_id, name, address, phone, is_active)
+  VALUES (v_company_id, 'Asosiy filial', trim(p_city), p_phone, true);
+
+  RETURN v_company_id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.create_company_onboarding(text, text, text, text, text, text, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.create_company_onboarding(text, text, text, text, text, text, text) TO authenticated;
 

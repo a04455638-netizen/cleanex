@@ -29,12 +29,18 @@ CREATE TABLE IF NOT EXISTS public.expense_corrections (
 ALTER TABLE public.payment_reversals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.expense_corrections ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY payment_reversals_finance_only ON public.payment_reversals
-  FOR ALL TO authenticated
-  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+CREATE POLICY payment_reversals_select_finance ON public.payment_reversals
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY payment_reversals_insert_finance ON public.payment_reversals
+  FOR INSERT TO authenticated
   WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
 
-CREATE POLICY expense_corrections_finance_only ON public.expense_corrections
-  FOR ALL TO authenticated
-  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]))
+CREATE POLICY expense_corrections_select_finance ON public.expense_corrections
+  FOR SELECT TO authenticated
+  USING (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));
+
+CREATE POLICY expense_corrections_insert_finance ON public.expense_corrections
+  FOR INSERT TO authenticated
   WITH CHECK (cleanix_internal.has_company_role(company_id, ARRAY['company_owner','manager']::public.company_role[]));

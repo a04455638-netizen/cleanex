@@ -47,79 +47,27 @@ export async function createCompanyOnboardingAction(input: {
 
   const digits = parsed.data.phone.replace(/\D/g, "").slice(-9);
   const normalizedPhone = digits.length === 9 ? `+998${digits}` : parsed.data.phone;
-  const slugBase = parsed.data.companyName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  const slug = `${slugBase || "company"}-${Date.now().toString(36)}`;
 
-  // Ensure profile exists
-  await supabase.from("profiles").upsert(
-    {
-      id: user.id,
-      full_name: (user.user_metadata?.full_name as string) || user.email || "Foydalanuvchi",
-      phone: normalizedPhone,
-      preferred_language: parsed.data.language,
-    },
-    { onConflict: "id" }
-  );
-
-  const { data: company, error: compErr } = await supabase
-    .from("companies")
-    .insert({
-      name: parsed.data.companyName,
-      slug,
-      phone: normalizedPhone,
-      email: parsed.data.email || null,
-      address: parsed.data.address
-        ? `${parsed.data.city}, ${parsed.data.address}`
-        : parsed.data.city,
-      timezone: "Asia/Tashkent",
-      currency: "UZS",
-      status: "active",
-    })
-    .select("id")
-    .single();
-
-  if (compErr || !company) {
-    return {
-      ok: false,
-      error: "Kompaniyani yaratishda xatolik yuz berdi. Migratsiyalar qo'llanilganini tekshiring.",
-    };
-  }
-
-  const companyId = String(company.id);
-
-  const { error: memErr } = await supabase.from("company_memberships").insert({
-    company_id: companyId,
-    user_id: user.id,
-    role: "company_owner",
-    status: "active",
+  const { data: companyId, error } = await supabase.rpc("create_company_onboarding", {
+    p_company_name: parsed.data.companyName,
+    p_phone: normalizedPhone,
+    p_email: parsed.data.email || null,
+    p_city: parsed.data.city,
+    p_address: parsed.data.address || null,
+    p_language: parsed.data.language,
+    p_order_prefix: parsed.data.orderPrefix,
   });
 
-  if (memErr) {
-    return { ok: false, error: "Kompaniya egasi a'zoligini yaratishda xatolik." };
+  if (error || !companyId) {
+    return {
+      ok: false,
+      error: "Kompaniyani yaratishda xatolik yuz berdi. CLEANIX_SETUP.sql bajarilganini tekshiring.",
+    };
   }
-
-  await Promise.all([
-    supabase.from("company_settings").insert({
-      company_id: companyId,
-      order_prefix: parsed.data.orderPrefix,
-      default_currency: "UZS",
-      timezone: "Asia/Tashkent",
-    }),
-    supabase.from("branches").insert({
-      company_id: companyId,
-      name: "Asosiy filial",
-      address: parsed.data.city,
-      phone: normalizedPhone,
-      is_active: true,
-    }),
-  ]);
 
   revalidatePath("/dashboard");
   revalidatePath("/onboarding");
   revalidatePath("/select-company");
 
-  return { ok: true, companyId };
+  return { ok: true, companyId: String(companyId) };
 }
