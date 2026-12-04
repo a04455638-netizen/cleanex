@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
-import { Input, PhoneInput } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { authDictionary, type AuthLocale } from "@/i18n/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -22,7 +22,6 @@ export default function RegisterPage() {
   const t = authDictionary[locale];
 
   const [fullName, setFullName] = React.useState("");
-  const [phoneDigits, setPhoneDigits] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
@@ -40,16 +39,6 @@ export default function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-
-    const normalizedDigits = phoneDigits.replace(/\D/g, "");
-    if (normalizedDigits.length !== 9) {
-      setError(
-        locale === "uz"
-          ? "Telefon raqam 9 ta raqamdan iborat bo'lishi kerak (+998 XX XXX XX XX)."
-          : "Номер телефона должен содержать 9 цифр (+998 XX XXX XX XX)."
-      );
-      return;
-    }
 
     if (password.length < 12) {
       setError(t.passwordStrengthWeak);
@@ -73,14 +62,13 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const supabase = createSupabaseBrowserClient();
-      const { error: signUpError } = await supabase.auth.signUp({
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
           data: {
             full_name: fullName.trim(),
-            contact_phone: `+998${normalizedDigits}`,
           },
         },
       });
@@ -91,6 +79,23 @@ export default function RegisterPage() {
             ? "Ro'yxatdan o'tishda xatolik yuz berdi. Ma'lumotlarni tekshiring."
             : "Ошибка при регистрации. Проверьте введенные данные."
         );
+        return;
+      }
+
+      if (data.session) {
+        router.push("/onboarding");
+        router.refresh();
+        return;
+      }
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (!signInError) {
+        router.push("/onboarding");
+        router.refresh();
         return;
       }
 
@@ -120,14 +125,6 @@ export default function RegisterPage() {
           placeholder={t.fullNamePlaceholder}
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          required
-        />
-
-        <PhoneInput
-          label={t.phoneLabel}
-          hint={t.phoneHint}
-          value={phoneDigits}
-          onChange={(e) => setPhoneDigits(e.target.value)}
           required
         />
 
