@@ -1,5 +1,8 @@
 export function formatUzs(amount: number): string {
-  return `${new Intl.NumberFormat("uz-UZ").format(Math.round(amount))} so'm`;
+  const formatted = new Intl.NumberFormat("en-US")
+    .format(Math.round(amount))
+    .replace(/,/g, " ");
+  return `${formatted} so'm`;
 }
 
 export function formatTashkentDate(iso: string): string {

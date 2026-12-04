@@ -93,3 +93,10 @@
 - Built integer-UZS financial calculation engine (`src/features/finance/utils/calculations.ts`) and unit tests (`src/features/finance/tests/calculations.test.mjs`).
 - Implemented `/dashboard/finance`, `/dashboard/finance/payments`, `/dashboard/finance/payments/new`, `/dashboard/finance/debts`, `/dashboard/expenses`, `/dashboard/expenses/new`, `/dashboard/expenses/categories`, `/dashboard/analytics`, and `/dashboard/analytics/reports`.
 - Created `docs/FINANCIAL_MANAGEMENT.md`, `docs/FINANCIAL_CALCULATIONS.md`, `docs/BUSINESS_ANALYTICS.md`, and `docs/FINANCIAL_REPORTS.md`.
+
+## Phase 16 — Complete Mobile Responsiveness and Investor MVP Visual Polish
+- Added global `overflow-x-hidden` on `body` (`src/app/layout.tsx`) and `pb-[env(safe-area-inset-bottom)]` on mobile bottom navigation (`PortalShell`, `WorkspaceShell`).
+- Fixed mobile bento table horizontal overflow (`min-w-0`) in `src/components/landing/features-section.tsx`.
+- Fixed SSR/client UZS formatting hydration mismatch in `src/features/dashboard/utils/format.ts`.
+- Verified `/`, `/dashboard/services/calculator`, `/dashboard/deliveries`, and `/portal` in the browser at `390x844` and `1280x800`.
+- Created `docs/RESPONSIVE_DESIGN.md`.

@@ -33,7 +33,7 @@ export function FeaturesSection() {
         {/* Asymmetric Bento Grid */}
         <div className="mt-10 grid gap-5 md:grid-cols-6">
           {/* 1. Smart CRM & 2. Order Management (Wide) */}
-          <div className="md:col-span-4 rounded-3xl border border-[#DDEEE8] bg-white p-6 shadow-xs">
+          <div className="min-w-0 md:col-span-4 rounded-3xl border border-[#DDEEE8] bg-white p-6 shadow-xs">
             <div className="flex items-center gap-2.5 text-[#063D32]">
               <ClipboardList className="h-5 w-5 text-[#24CFC8]" />
               <h3 className="text-lg font-bold">Smart CRM va Buyurtmalar boshqaruvi</h3>

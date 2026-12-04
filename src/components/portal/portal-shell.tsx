@@ -77,7 +77,7 @@ export function PortalShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile portal navigation"
-        className="fixed bottom-0 inset-x-0 z-40 border-t border-[#DDEEE8] bg-white md:hidden"
+        className="fixed bottom-0 inset-x-0 z-40 border-t border-[#DDEEE8] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <div className="grid grid-cols-5">
           {navItems.map((item) => {

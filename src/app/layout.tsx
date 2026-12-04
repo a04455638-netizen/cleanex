@@ -33,7 +33,7 @@ export default function RootLayout({
       lang="uz"
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col bg-background text-foreground overflow-x-hidden">
         <MotionConfig reducedMotion="user">{children}</MotionConfig>
       </body>
     </html>
