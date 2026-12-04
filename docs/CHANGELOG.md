@@ -74,3 +74,10 @@
 - Built `PortalShell` (`src/components/portal/portal-shell.tsx`) with mobile bottom navigation (`Bosh sahifa`, `Buyurtmalar`, `Yangi buyurtma`, `Xabarnomalar`, `Profil`).
 - Implemented `/book/[companySlug]`, `/portal/login`, `/portal/register`, `/portal`, `/portal/orders`, `/portal/orders/[id]`, `/portal/orders/new`, `/portal/book/[companySlug]`, `/portal/addresses`, `/portal/profile`, `/portal/notifications`, and `/portal/support`.
 - Created `docs/CUSTOMER_PORTAL.md`, `docs/ONLINE_BOOKING.md`, and `docs/CUSTOMER_SECURITY.md`.
+
+## Phase 13 — Employee Management, Role-Based Permissions, Task Management, and Work Scheduling
+- Added additive migration `supabase/migrations/0013_workforce_management.sql` (`employee_invitations`, `employee_tasks`, `employee_shifts`, `employee_leave_requests` with RLS).
+- Implemented `/dashboard/employees`, `/dashboard/employees/new`, `/dashboard/employees/[id]`, `/dashboard/employees/[id]/edit`, `/dashboard/employees/tasks`, `/dashboard/employees/schedule`, and `/dashboard/employees/permissions`.
+- Implemented mobile-first `/workspace` (`/workspace`, `/workspace/tasks`, `/workspace/schedule`, `/workspace/profile`, `/workspace/notifications`).
+- Updated roadmap (Telegram bot integration and hosting deployment excluded; internal in-app notifications only): Phase 14 Courier & Map, Phase 15 Finance & Analytics, Phase 16 Pricing Plans & Subscriptions, Phase 17 PWA & Mobile, Phase 18 Final Security & Optimization.
+- Created `docs/EMPLOYEE_MANAGEMENT.md`, `docs/EMPLOYEE_INVITATIONS.md`, `docs/TASK_MANAGEMENT.md`, and `docs/WORK_SCHEDULING.md`.
