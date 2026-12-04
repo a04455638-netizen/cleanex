@@ -45,10 +45,11 @@ export default function LoginPage() {
           router.push("/verify-email");
           return;
         }
+        const codeLabel = authError.code ? ` (${authError.code})` : "";
         setError(
           locale === "uz"
-            ? "Email yoki parol noto'g'ri."
-            : "Неверный email или пароль."
+            ? `Kirish xatoligi${codeLabel}: ${authError.message}`
+            : `Ошибка входа${codeLabel}: ${authError.message}`
         );
         return;
       }

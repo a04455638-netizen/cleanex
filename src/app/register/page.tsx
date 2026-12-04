@@ -74,10 +74,11 @@ export default function RegisterPage() {
       });
 
       if (signUpError) {
+        const codeLabel = signUpError.code ? ` (${signUpError.code})` : "";
         setError(
           locale === "uz"
-            ? "Ro'yxatdan o'tishda xatolik yuz berdi. Ma'lumotlarni tekshiring."
-            : "Ошибка при регистрации. Проверьте введенные данные."
+            ? `Ro'yxatdan o'tish xatoligi${codeLabel}: ${signUpError.message}`
+            : `Ошибка регистрации${codeLabel}: ${signUpError.message}`
         );
         return;
       }
