@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input, PhoneInput } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
+import { createCompanyOnboardingAction } from "@/features/onboarding/actions/onboarding-actions";
 
 const businessTypes = [
   { id: "carpet", label: "Gilam yuvish", icon: Layers },
@@ -40,6 +41,7 @@ export default function OnboardingPage() {
   const [language, setLanguage] = React.useState("uz");
   const [orderPrefix, setOrderPrefix] = React.useState("CL");
   const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
 
   function toggleType(id: string) {
     setSelectedTypes((prev) =>
@@ -50,11 +52,23 @@ export default function OnboardingPage() {
   async function handleFinish(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    // In Phase 07, remote company creation RPC is invoked when Supabase migrations are applied.
-    setTimeout(() => {
-      setLoading(false);
-      router.push("/dashboard");
-    }, 400);
+    setError(null);
+    const res = await createCompanyOnboardingAction({
+      companyName,
+      phone,
+      email,
+      city,
+      address,
+      language: language === "ru" ? "ru" : "uz",
+      orderPrefix,
+    });
+    setLoading(false);
+    if (!res.ok) {
+      setError(res.error ?? "Kompaniya yaratishda xatolik yuz berdi.");
+      return;
+    }
+    router.push("/dashboard");
+    router.refresh();
   }
 
   return (
@@ -187,6 +201,15 @@ export default function OnboardingPage() {
                 <div className="rounded-2xl border border-dashed border-[#C2DFD5] bg-[#F8FFFD] p-4 text-xs text-[#5B6B65]">
                   Kompaniya logotipini yuklash (Supabase Storage) keyingi bosqichda faollashtiriladi.
                 </div>
+              </div>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#991B1B]"
+              >
+                {error}
               </div>
             )}
 

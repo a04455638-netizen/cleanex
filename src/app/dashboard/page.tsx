@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Plus } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { KpiGrid } from "@/features/dashboard/components/kpi-grid";
@@ -10,6 +11,9 @@ import { requireAuthenticatedUser } from "@/lib/auth/session-guard";
 
 export default async function DashboardPage() {
   const ctx = await requireAuthenticatedUser();
+  if (ctx && ctx.memberships.length === 0) {
+    redirect("/onboarding");
+  }
   const activeCompany = ctx?.memberships[0];
   const companyId = activeCompany?.companyId ?? null;
   const companyName = activeCompany?.companyName ?? "Kompaniya biriktirilmagan";
