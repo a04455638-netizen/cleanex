@@ -87,3 +87,9 @@
 - Built SSR-safe `LogisticsMap` (`src/features/deliveries/components/logistics-map.tsx`) and `LeafletMap` (`src/features/deliveries/components/leaflet-map.tsx`) centered on Tashkent with OpenStreetMap attribution and configurable `NEXT_PUBLIC_MAP_TILE_URL`.
 - Integrated interactive map, manual coordinate selection, optional browser GPS, and external OpenStreetMap links into `/dashboard/deliveries`.
 - Created `docs/LOGISTICS_MAP.md`.
+
+## Phase 15 — Financial Management, Payments, Expenses, and Business Analytics
+- Added additive migration `supabase/migrations/0014_finance_analytics.sql` (`payment_reversals`, `expense_corrections`, `orders.payment_due_at` with RLS).
+- Built integer-UZS financial calculation engine (`src/features/finance/utils/calculations.ts`) and unit tests (`src/features/finance/tests/calculations.test.mjs`).
+- Implemented `/dashboard/finance`, `/dashboard/finance/payments`, `/dashboard/finance/payments/new`, `/dashboard/finance/debts`, `/dashboard/expenses`, `/dashboard/expenses/new`, `/dashboard/expenses/categories`, `/dashboard/analytics`, and `/dashboard/analytics/reports`.
+- Created `docs/FINANCIAL_MANAGEMENT.md`, `docs/FINANCIAL_CALCULATIONS.md`, `docs/BUSINESS_ANALYTICS.md`, and `docs/FINANCIAL_REPORTS.md`.
